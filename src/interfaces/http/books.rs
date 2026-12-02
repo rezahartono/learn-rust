@@ -36,7 +36,7 @@ impl From<BookRequest> for NewBook {
 
 #[utoipa::path(
     get,
-    path = "/api/books",
+    path = "/",
     tag = "Books",
     security(("bearer_auth" = [])),
     responses(
@@ -53,7 +53,7 @@ pub async fn list_books(
 
 #[utoipa::path(
     get,
-    path = "/api/books/{id}",
+    path = "/{id}",
     tag = "Books",
     params(("id" = Uuid, Path, description = "Book ID")),
     security(("bearer_auth" = [])),
@@ -73,7 +73,7 @@ pub async fn get_book(
 
 #[utoipa::path(
     post,
-    path = "/api/books",
+    path = "/",
     tag = "Books",
     request_body = BookRequest,
     security(("bearer_auth" = [])),
@@ -94,7 +94,7 @@ pub async fn create_book(
 
 #[utoipa::path(
     put,
-    path = "/api/books/{id}",
+    path = "/{id}",
     tag = "Books",
     params(("id" = Uuid, Path, description = "Book ID")),
     request_body = BookRequest,
@@ -117,7 +117,7 @@ pub async fn update_book(
 
 #[utoipa::path(
     delete,
-    path = "/api/books/{id}",
+    path = "/{id}",
     tag = "Books",
     params(("id" = Uuid, Path, description = "Book ID")),
     security(("bearer_auth" = [])),

@@ -17,8 +17,6 @@ use sea_orm_migration::MigratorTrait;
 use tower_governor::{GovernorLayer, governor::GovernorConfigBuilder};
 use tower_http::cors::CorsLayer;
 use tracing_subscriber::EnvFilter;
-use utoipa::OpenApi;
-use utoipa_axum::router::OpenApiRouter;
 use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
@@ -27,7 +25,7 @@ use crate::{
     infrastructure::migrations::Migrator,
     infrastructure::repositories::{SeaOrmBookRepository, SeaOrmUserRepository},
     infrastructure::seeders::seed_sample_books,
-    interfaces::http::{AppState, auth, books, openapi::ApiDoc},
+    interfaces::http::{AppState, routes::api_router},
 };
 
 #[tokio::main]
@@ -59,17 +57,7 @@ async fn main() -> anyhow::Result<()> {
         auth,
     };
 
-    let (api_router, api) = OpenApiRouter::with_openapi(ApiDoc::openapi())
-        .routes(utoipa_axum::routes!(auth::register))
-        .routes(utoipa_axum::routes!(auth::login))
-        .routes(utoipa_axum::routes!(books::list_books, books::create_book))
-        .routes(utoipa_axum::routes!(
-            books::get_book,
-            books::update_book,
-            books::delete_book
-        ))
-        .with_state(state)
-        .split_for_parts();
+    let (api_router, api) = api_router().with_state(state).split_for_parts();
 
     let app = Router::new()
         .merge(api_router)

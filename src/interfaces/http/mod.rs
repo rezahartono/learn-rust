@@ -3,6 +3,7 @@ pub mod books;
 pub mod error;
 pub mod extractors;
 pub mod openapi;
+pub mod routes;
 
 use std::sync::Arc;
 

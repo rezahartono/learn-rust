@@ -13,15 +13,6 @@ use crate::domain::book::Book;
         description = "REST API untuk autentikasi pengguna dan pengelolaan koleksi buku e-library. Endpoint buku memerlukan JWT Bearer token.",
         version = env!("CARGO_PKG_VERSION")
     ),
-    paths(
-        super::auth::register,
-        super::auth::login,
-        super::books::list_books,
-        super::books::get_book,
-        super::books::create_book,
-        super::books::update_book,
-        super::books::delete_book
-    ),
     components(schemas(
         Credentials,
         BookRequest,
@@ -59,12 +50,13 @@ impl Modify for SecurityAddon {
 
 #[cfg(test)]
 mod tests {
-    use super::ApiDoc;
     use utoipa::OpenApi;
+
+    use crate::interfaces::http::{openapi::ApiDoc, routes::api_router};
 
     #[test]
     fn documents_authentication_and_book_routes() {
-        let openapi = ApiDoc::openapi();
+        let openapi = api_router().to_openapi();
         assert_eq!(openapi.info.title, "E-Library REST API");
         assert_eq!(openapi.info.version, env!("CARGO_PKG_VERSION"));
         assert!(openapi.info.description.is_some());
@@ -85,5 +77,8 @@ mod tests {
         assert!(base_properties.contains_key("id"));
         assert!(base_properties.contains_key("created_at"));
         assert!(base_properties.contains_key("updated_at"));
+
+        let metadata_only = ApiDoc::openapi();
+        assert_eq!(metadata_only.info.title, "E-Library REST API");
     }
 }

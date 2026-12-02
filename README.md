@@ -34,6 +34,10 @@ Interactive API documentation: <http://127.0.0.1:3000/swagger-ui>. The OpenAPI
 document includes the API title, description, package version, endpoint tags,
 and JWT Bearer authentication scheme.
 
+Routes are grouped in `src/interfaces/http/routes.rs`: the `/api` group contains
+`/auth` and `/books` subgroups. Handler paths are relative to their subgroup,
+for example `/login` becomes `/api/auth/login`.
+
 ## Authentication
 
 Register or log in to receive a one-hour JWT:

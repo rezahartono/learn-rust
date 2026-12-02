@@ -16,7 +16,7 @@ pub struct Credentials {
 
 #[utoipa::path(
     post,
-    path = "/api/auth/register",
+    path = "/register",
     tag = "Authentication",
     request_body = Credentials,
     responses(
@@ -38,7 +38,7 @@ pub async fn register(
 
 #[utoipa::path(
     post,
-    path = "/api/auth/login",
+    path = "/login",
     tag = "Authentication",
     request_body = Credentials,
     responses(
