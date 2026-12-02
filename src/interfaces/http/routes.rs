@@ -1,4 +1,4 @@
-use utoipa::{OpenApi, openapi::OpenApi as OpenApiSpec};
+use utoipa::{openapi::OpenApi as OpenApiSpec};
 use utoipa_axum::router::OpenApiRouter;
 
 use super::{
@@ -7,11 +7,11 @@ use super::{
 };
 
 pub fn api_v1_router() -> OpenApiRouter<AppState> {
-    versioned_api_router(ApiV1Doc::openapi(), "/v1")
+    versioned_api_router(<ApiV1Doc as utoipa::OpenApi>::openapi(), "/v1")
 }
 
 pub fn api_v2_router() -> OpenApiRouter<AppState> {
-    versioned_api_router(ApiV2Doc::openapi(), "/v2")
+    versioned_api_router(<ApiV2Doc as utoipa::OpenApi>::openapi(), "/v2")
 }
 
 fn versioned_api_router(openapi: OpenApiSpec, version_path: &str) -> OpenApiRouter<AppState> {
