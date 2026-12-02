@@ -35,11 +35,11 @@ document for v1 is available at `/api-docs/v1/openapi.json` and includes its
 own title, description, version, endpoint tags, and JWT Bearer authentication
 scheme.
 
-Routes are grouped in `src/interfaces/http/routes.rs`: `/api/v1` contains the
-`/auth` and `/books` subgroups. Handler paths are relative to their subgroup,
-for example `/login` becomes `/api/v1/auth/login`. Add future versions as
-separate routers and OpenAPI documents (for example `/api/v2` and
-`/api-docs/v2/openapi.json`).
+Routes are grouped in `src/interfaces/http/routes.rs`: `/api/v1` and `/api/v2`
+each contain `/auth` and `/books` subgroups. Handler paths are relative to
+their subgroup, for example `/login` becomes `/api/v1/auth/login` or
+`/api/v2/auth/login`. Each version has its own router and OpenAPI document,
+so the versions can evolve independently.
 
 ## Authentication
 
@@ -52,7 +52,13 @@ Content-Type: application/json
 {"email":"reader@example.com","password":"correct-horse"}
 ```
 
-Send the token as `Authorization: Bearer <token>` for every `/api/v1/books` route.
+Both v1 and v2 currently expose the same functionality; use `/api/v1/...` or
+`/api/v2/...` as the prefix. Their OpenAPI documents are independently available
+at `/api-docs/v1/openapi.json` and `/api-docs/v2/openapi.json`, and both can be
+selected in Swagger UI.
+
+Send the token as `Authorization: Bearer <token>` for every `/api/v1/books` or
+`/api/v2/books` route.
 Without both admin variables, no account is seeded; register an account to obtain a token.
 
 ## Book endpoints
@@ -66,6 +72,8 @@ All book routes require a valid JWT.
 | POST | `/api/v1/books` | Create a book |
 | PUT | `/api/v1/books/{id}` | Replace a book |
 | DELETE | `/api/v1/books/{id}` | Delete a book |
+
+The v2 equivalents use the `/api/v2/books` prefix.
 
 Book request example:
 

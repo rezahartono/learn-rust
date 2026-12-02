@@ -25,7 +25,10 @@ use crate::{
     infrastructure::migrations::Migrator,
     infrastructure::repositories::{SeaOrmBookRepository, SeaOrmUserRepository},
     infrastructure::seeders::seed_sample_books,
-    interfaces::http::{AppState, routes::api_v1_router},
+    interfaces::http::{
+        AppState,
+        routes::{api_v1_router, api_v2_router},
+    },
 };
 
 #[tokio::main]
@@ -57,14 +60,22 @@ async fn main() -> anyhow::Result<()> {
         auth,
     };
 
-    let (api_router, api_v1) = api_v1_router().with_state(state).split_for_parts();
+    let (api_v1_router, api_v1) = api_v1_router().with_state(state.clone()).split_for_parts();
+    let (api_v2_router, api_v2) = api_v2_router().with_state(state).split_for_parts();
 
     let app = Router::new()
-        .merge(api_router)
-        .merge(SwaggerUi::new("/swagger-ui").urls(vec![(
-            Url::with_primary("E-Library API v1", "/api-docs/v1/openapi.json", true),
-            api_v1,
-        )]));
+        .merge(api_v1_router)
+        .merge(api_v2_router)
+        .merge(SwaggerUi::new("/swagger-ui").urls(vec![
+            (
+                Url::with_primary("E-Library API v1", "/api-docs/v1/openapi.json", true),
+                api_v1,
+            ),
+            (
+                Url::new("E-Library API v2", "/api-docs/v2/openapi.json"),
+                api_v2,
+            ),
+        ]));
 
     let rate_limit_per_minute = env::var("RATE_LIMIT_REQUESTS_PER_MINUTE")
         .unwrap_or_else(|_| "60".to_owned())
