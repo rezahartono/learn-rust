@@ -9,9 +9,9 @@ use crate::domain::book::Book;
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "E-Library REST API",
-        description = "REST API untuk autentikasi pengguna dan pengelolaan koleksi buku e-library. Endpoint buku memerlukan JWT Bearer token.",
-        version = env!("CARGO_PKG_VERSION")
+        title = "E-Library REST API v1",
+        description = "API versi 1 untuk autentikasi pengguna dan pengelolaan koleksi buku e-library. Endpoint buku memerlukan JWT Bearer token.",
+        version = "1.0.0"
     ),
     components(schemas(
         Credentials,
@@ -28,7 +28,7 @@ use crate::domain::book::Book;
         (name = "Books", description = "JWT-protected library book management")
     )
 )]
-pub struct ApiDoc;
+pub struct ApiV1Doc;
 
 struct SecurityAddon;
 
@@ -52,18 +52,18 @@ impl Modify for SecurityAddon {
 mod tests {
     use utoipa::OpenApi;
 
-    use crate::interfaces::http::{openapi::ApiDoc, routes::api_router};
+    use crate::interfaces::http::{openapi::ApiV1Doc, routes::api_v1_router};
 
     #[test]
     fn documents_authentication_and_book_routes() {
-        let openapi = api_router().to_openapi();
-        assert_eq!(openapi.info.title, "E-Library REST API");
-        assert_eq!(openapi.info.version, env!("CARGO_PKG_VERSION"));
+        let openapi = api_v1_router().to_openapi();
+        assert_eq!(openapi.info.title, "E-Library REST API v1");
+        assert_eq!(openapi.info.version, "1.0.0");
         assert!(openapi.info.description.is_some());
-        assert!(openapi.paths.paths.contains_key("/api/auth/register"));
-        assert!(openapi.paths.paths.contains_key("/api/auth/login"));
-        assert!(openapi.paths.paths.contains_key("/api/books"));
-        assert!(openapi.paths.paths.contains_key("/api/books/{id}"));
+        assert!(openapi.paths.paths.contains_key("/api/v1/auth/register"));
+        assert!(openapi.paths.paths.contains_key("/api/v1/auth/login"));
+        assert!(openapi.paths.paths.contains_key("/api/v1/books"));
+        assert!(openapi.paths.paths.contains_key("/api/v1/books/{id}"));
 
         let openapi = serde_json::to_value(openapi).unwrap();
         let book_schema = &openapi["components"]["schemas"]["Book"];
@@ -78,7 +78,7 @@ mod tests {
         assert!(base_properties.contains_key("created_at"));
         assert!(base_properties.contains_key("updated_at"));
 
-        let metadata_only = ApiDoc::openapi();
-        assert_eq!(metadata_only.info.title, "E-Library REST API");
+        let metadata_only = ApiV1Doc::openapi();
+        assert_eq!(metadata_only.info.title, "E-Library REST API v1");
     }
 }

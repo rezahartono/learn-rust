@@ -31,25 +31,28 @@ direct peer connection; forwarded-IP headers are not trusted by default.
 Rate-limited responses return `429 Too Many Requests` with `Retry-After`.
 
 Interactive API documentation: <http://127.0.0.1:3000/swagger-ui>. The OpenAPI
-document includes the API title, description, package version, endpoint tags,
-and JWT Bearer authentication scheme.
+document for v1 is available at `/api-docs/v1/openapi.json` and includes its
+own title, description, version, endpoint tags, and JWT Bearer authentication
+scheme.
 
-Routes are grouped in `src/interfaces/http/routes.rs`: the `/api` group contains
+Routes are grouped in `src/interfaces/http/routes.rs`: `/api/v1` contains the
 `/auth` and `/books` subgroups. Handler paths are relative to their subgroup,
-for example `/login` becomes `/api/auth/login`.
+for example `/login` becomes `/api/v1/auth/login`. Add future versions as
+separate routers and OpenAPI documents (for example `/api/v2` and
+`/api-docs/v2/openapi.json`).
 
 ## Authentication
 
 Register or log in to receive a one-hour JWT:
 
 ```http
-POST /api/auth/register
+POST /api/v1/auth/register
 Content-Type: application/json
 
 {"email":"reader@example.com","password":"correct-horse"}
 ```
 
-Send the token as `Authorization: Bearer <token>` for every `/api/books` route.
+Send the token as `Authorization: Bearer <token>` for every `/api/v1/books` route.
 Without both admin variables, no account is seeded; register an account to obtain a token.
 
 ## Book endpoints
@@ -58,11 +61,11 @@ All book routes require a valid JWT.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/books` | List books |
-| GET | `/api/books/{id}` | Get a book |
-| POST | `/api/books` | Create a book |
-| PUT | `/api/books/{id}` | Replace a book |
-| DELETE | `/api/books/{id}` | Delete a book |
+| GET | `/api/v1/books` | List books |
+| GET | `/api/v1/books/{id}` | Get a book |
+| POST | `/api/v1/books` | Create a book |
+| PUT | `/api/v1/books/{id}` | Replace a book |
+| DELETE | `/api/v1/books/{id}` | Delete a book |
 
 Book request example:
 

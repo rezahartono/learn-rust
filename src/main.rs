@@ -17,7 +17,7 @@ use sea_orm_migration::MigratorTrait;
 use tower_governor::{GovernorLayer, governor::GovernorConfigBuilder};
 use tower_http::cors::CorsLayer;
 use tracing_subscriber::EnvFilter;
-use utoipa_swagger_ui::SwaggerUi;
+use utoipa_swagger_ui::{SwaggerUi, Url};
 
 use crate::{
     application::{auth::AuthService, books::BookService},
@@ -25,7 +25,7 @@ use crate::{
     infrastructure::migrations::Migrator,
     infrastructure::repositories::{SeaOrmBookRepository, SeaOrmUserRepository},
     infrastructure::seeders::seed_sample_books,
-    interfaces::http::{AppState, routes::api_router},
+    interfaces::http::{AppState, routes::api_v1_router},
 };
 
 #[tokio::main]
@@ -57,11 +57,14 @@ async fn main() -> anyhow::Result<()> {
         auth,
     };
 
-    let (api_router, api) = api_router().with_state(state).split_for_parts();
+    let (api_router, api_v1) = api_v1_router().with_state(state).split_for_parts();
 
     let app = Router::new()
         .merge(api_router)
-        .merge(SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", api));
+        .merge(SwaggerUi::new("/swagger-ui").urls(vec![(
+            Url::with_primary("E-Library API v1", "/api-docs/v1/openapi.json", true),
+            api_v1,
+        )]));
 
     let rate_limit_per_minute = env::var("RATE_LIMIT_REQUESTS_PER_MINUTE")
         .unwrap_or_else(|_| "60".to_owned())
